@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주민등록번호 검증번호 확인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --ink:#1B2A41; --sub:#5B6B7F; --line:#D7DEE6;
+  --ok:#2E7D5B; --okbg:#E6F2EC; --bad:#B3261E; --badbg:#FBE9E7; --warn:#8A5A00; --warnbg:#FFF4DC;
+  --cell:#EEF2F7;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121821; --surface:#1A2230; --ink:#E6ECF3; --sub:#9AA8B8; --line:#2C3747;
+    --ok:#6FCB9C; --okbg:#173326; --bad:#F2867C; --badbg:#3A1C1A; --warn:#F0C062; --warnbg:#3A2E12;
+    --cell:#222C3B; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121821; --surface:#1A2230; --ink:#E6ECF3; --sub:#9AA8B8; --line:#2C3747;
+  --ok:#6FCB9C; --okbg:#173326; --bad:#F2867C; --badbg:#3A1C1A; --warn:#F0C062; --warnbg:#3A2E12;
+  --cell:#222C3B; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:16px;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:1.6rem;font-weight:700;margin:0 0 4px;letter-spacing:-0.01em}
+.lead{color:var(--sub);margin:0 0 24px;font-size:.95rem}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--sub);
+  font:inherit;font-weight:500;padding:10px 14px;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+label{display:block;font-weight:500;margin-bottom:8px}
+input[type=text],textarea{width:100%;font:inherit;font-size:1.35rem;letter-spacing:.08em;
+  padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{font-size:1rem;letter-spacing:.04em;min-height:160px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid #4C7BD9;outline-offset:2px}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:500;padding:9px 16px;border-radius:8px;border:1px solid var(--ink);
+  background:var(--ink);color:var(--surface);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.grid-wrap{overflow-x:auto;margin-top:22px}
+.grid{display:grid;grid-template-columns:repeat(13,minmax(40px,1fr));gap:4px;min-width:560px}
+.c{background:var(--cell);border-radius:6px;text-align:center;padding:8px 2px}
+.c .d{font-size:1.4rem;font-weight:700;display:block}
+.c .w{font-size:.78rem;color:var(--sub);display:block}
+.c .p{font-size:.85rem;font-weight:500;display:block;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.c.chk{outline:2px solid var(--sub)}
+.c.chk.ok{background:var(--okbg);outline-color:var(--ok)}
+.c.chk.bad{background:var(--badbg);outline-color:var(--bad)}
+.c.gap{margin-left:10px}
+.calc{margin-top:16px;font-size:.95rem;color:var(--sub)}
+.calc b{color:var(--ink)}
+.verdict{margin-top:16px;padding:14px 16px;border-radius:8px;font-weight:700;font-size:1.1rem}
+.verdict.ok{background:var(--okbg);color:var(--ok)}
+.verdict.bad{background:var(--badbg);color:var(--bad)}
+.verdict.warn{background:var(--warnbg);color:var(--warn)}
+.verdict small{display:block;font-weight:400;font-size:.9rem;margin-top:4px;color:var(--ink)}
+dl.info{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0 0;font-size:.95rem}
+dl.info dt{color:var(--sub)}
+dl.info dd{margin:0}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--sub);font-weight:500}
+.tag{font-weight:700}
+.tag.ok{color:var(--ok)} .tag.bad{color:var(--bad)} .tag.warn{color:var(--warn)}
+.summary{margin-top:12px;font-size:.95rem}
+.note{margin-top:24px;font-size:.88rem;color:var(--sub);line-height:1.7}
+.note p{margin:0 0 8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>주민등록번호 검증번호 확인</h1>
+  <p class="lead">앞 12자리에 가중치 2·3·4·5·6·7·8·9·2·3·4·5를 곱해 13번째 자리(검증번호)가 맞는지 계산합니다. 입력한 번호는 이 화면 안에서만 계산되고 어디에도 전송·저장되지 않습니다.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t1" aria-selected="true" aria-controls="p1">한 건 확인</button>
+    <button role="tab" id="t2" aria-selected="false" aria-controls="p2">여러 건 일괄 확인</button>
+  </div>
+
+  <section class="panel" id="p1" role="tabpanel" aria-labelledby="t1">
+    <label for="one">주민등록번호 13자리</label>
+    <input type="text" id="one" inputmode="numeric" autocomplete="off" placeholder="850101-2079517" maxlength="14">
+    <div class="btns">
+      <button class="btn ghost" id="sample">예시 번호 넣기</button>
+      <button class="btn ghost" id="clear1">지우기</button>
+    </div>
+    <div id="out1"></div>
+  </section>
+
+  <section class="panel" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <label for="many">한 줄에 한 건씩 붙여넣기 (엑셀 열 복사 가능)</label>
+    <textarea id="many" autocomplete="off" placeholder="850101-2079517&#10;900315-1234568"></textarea>
+    <div class="btns">
+      <button class="btn" id="runMany">일괄 확인</button>
+      <button class="btn ghost" id="copyMany" hidden>결과 복사</button>
+      <button class="btn ghost" id="clear2">지우기</button>
+    </div>
+    <div id="out2"></div>
+  </section>
+
+  <div class="note">
+    <p>뒷자리 구성(2020년 9월까지): 1번째 성별·세기 코드(1800년대 9·0, 1900년대 1·2, 2000년대 3·4, 외국인 5~8), 2~5번째 지역코드(시·도 2자리 + 읍·면·동 2자리), 6번째 출생신고 접수순서, 7번째 검증번호. 2020년 10월부터는 성별 코드 뒤 6자리가 모두 임의번호입니다.</p>
+    <p>계산식: 합계 S = Σ(앞 12자리 × 가중치), 검증번호 = (11 − S mod 11) mod 10. 첨부 자료의 “합계 + 검증번호 = 11의 배수, 10이면 0” 방식과 같지만, S가 11로 나누어떨어질 때 실제 발급 규칙은 검증번호 1이므로 이 경우를 바로잡아 계산합니다.</p>
+    <p>2020년 10월부터 새로 발급·변경된 번호는 뒷자리 2~6번째가 임의번호로 바뀌었고 검증번호 규칙도 적용되지 않습니다. 그래서 2020년 10월 이후 출생자나 번호를 변경한 사람은 “불일치”로 나와도 실제로는 정상 번호일 수 있습니다.</p>
+    <p>검증번호가 맞는다는 것은 형식상 오류가 없다는 뜻일 뿐, 실제 존재하는 번호이거나 본인 번호라는 확인은 아닙니다.</p>
+  </div>
+</main>
+
+<script>
+(function(){
+  const W=[2,3,4,5,6,7,8,9,2,3,4,5];
+  const $=id=>document.getElementById(id);
+
+  function digitsOf(s){return (s||'').replace(/\D/g,'');}
+
+  function analyze(raw){
+    const d=digitsOf(raw);
+    const r={raw:raw.trim(),digits:d};
+    if(d.length!==13){r.error='13자리가 아닙니다 ('+d.length+'자리)';return r;}
+    const n=d.split('').map(Number);
+    let sum=0;const prods=[];
+    for(let i=0;i<12;i++){const p=n[i]*W[i];prods.push(p);sum+=p;}
+    const mod=sum%11;
+    const expect=(11-mod)%10;
+    Object.assign(r,{n,prods,sum,mod,expect,actual:n[12],match:expect===n[12]});
+    // 성별·세기
+    const g=n[6];
+    const map={9:[1800,'남','내국인'],0:[1800,'여','내국인'],1:[1900,'남','내국인'],2:[1900,'여','내국인'],
+      3:[2000,'남','내국인'],4:[2000,'여','내국인'],5:[1900,'남','외국인'],6:[1900,'여','외국인'],
+      7:[2000,'남','외국인'],8:[2000,'여','외국인']};
+    const m=map[g];
+    r.sex=m[1];r.nat=m[2];
+    const y=m[0]+n[0]*10+n[1], mo=n[2]*10+n[3], da=n[4]*10+n[5];
+    const dt=new Date(y,mo-1,da);
+    r.birth=y+'년 '+mo+'월 '+da+'일';
+    r.dateOk=dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===da;
+    r.post2020=(y>2020)||(y===2020&&mo>=10);
+    r.status=!r.dateOk?'bad':(r.match?'ok':(r.post2020?'warn':'bad'));
+    return r;
+  }
+
+  function fmt(d){return d.length===13?d.slice(0,6)+'-'+d.slice(6):d;}
+
+  function renderOne(){
+    const v=$('one').value, out=$('out1');
+    const d=digitsOf(v);
+    if(!d){out.innerHTML='';return;}
+    if(d.length<13){out.innerHTML='<p class="calc">'+d.length+'/13자리 입력됨</p>';return;}
+    const r=analyze(v);
+    if(r.error){out.innerHTML='<div class="verdict bad">'+r.error+'</div>';return;}
+    let g='<div class="grid-wrap"><div class="grid">';
+    for(let i=0;i<12;i++){
+      g+='<div class="c'+(i===6?' gap':'')+'"><span class="d">'+r.n[i]+'</span><span class="w">×'+W[i]+'</span><span class="p">'+r.prods[i]+'</span></div>';
+    }
+    g+='<div class="c chk '+(r.match?'ok':'bad')+'"><span class="d">'+r.actual+'</span><span class="w">입력</span><span class="p">계산 '+r.expect+'</span></div>';
+    g+='</div></div>';
+    const calc='<p class="calc">곱의 합계 <b>'+r.sum+'</b> → '+r.sum+' ÷ 11의 나머지 <b>'+r.mod+'</b> → (11 − '+r.mod+') mod 10 = 검증번호 <b>'+r.expect+'</b></p>';
+    let vtxt;
+    if(!r.dateOk) vtxt='<div class="verdict bad">생년월일이 존재하지 않는 날짜입니다<small>앞 6자리 '+r.digits.slice(0,6)+'를 확인하세요. 검증번호 '+(r.match?'일치':'불일치')+'</small></div>';
+    else if(r.match) vtxt='<div class="verdict ok">검증번호 일치<small>입력 '+r.actual+' = 계산 '+r.expect+'. 형식상 오류가 없는 번호입니다.</small></div>';
+    else if(r.post2020) vtxt='<div class="verdict warn">검증번호 불일치 (2020년 10월 이후 발급 가능성)<small>계산값 '+r.expect+', 입력값 '+r.actual+'. 2020년 10월 이후 출생자는 검증번호 규칙이 적용되지 않아 정상 번호일 수 있습니다.</small></div>';
+    else vtxt='<div class="verdict bad">검증번호 불일치<small>계산값은 '+r.expect+'인데 '+r.actual+'이 입력됐습니다. 오타이거나 2020년 10월 이후 번호를 변경한 경우일 수 있습니다.</small></div>';
+    const info='<dl class="info"><dt>생년월일</dt><dd>'+r.birth+'</dd><dt>성별</dt><dd>'+r.sex+'</dd><dt>구분</dt><dd>'+r.nat+'</dd>'+(r.post2020?'<dt>뒷자리 2~7번째</dt><dd>임의번호 (2020.10 이후 발급)</dd>':'<dt>지역코드</dt><dd>'+r.digits.slice(7,11)+' (앞 2자리 시·도, 뒤 2자리 읍·면·동)</dd><dt>신고 접수순서</dt><dd>'+r.digits[11]+'</dd>')+'</dl>';
+    out.innerHTML=g+calc+vtxt+info;
+  }
+
+  $('one').addEventListener('input',e=>{
+    const d=digitsOf(e.target.value).slice(0,13);
+    e.target.value=d.length>6?d.slice(0,6)+'-'+d.slice(6):d;
+    renderOne();
+  });
+  $('sample').addEventListener('click',()=>{$('one').value='850101-2079517';renderOne();});
+  $('clear1').addEventListener('click',()=>{$('one').value='';renderOne();$('one').focus();});
+
+  let lastRows=[];
+  $('runMany').addEventListener('click',()=>{
+    const lines=$('many').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    lastRows=lines.map(analyze);
+    if(!lastRows.length){$('out2').innerHTML='<p class="calc">확인할 번호를 붙여넣으세요.</p>';$('copyMany').hidden=true;return;}
+    const label={ok:'일치',bad:'불일치',warn:'불일치(2020.10 이후)'};
+    let c={ok:0,bad:0,warn:0,err:0};
+    let rows='';
+    lastRows.forEach((r,i)=>{
+      if(r.error){c.err++;rows+='<tr><td>'+(i+1)+'</td><td>'+r.raw+'</td><td class="tag bad">'+r.error+'</td><td></td><td></td></tr>';return;}
+      c[r.status]++;
+      const st=!r.dateOk?'날짜 오류':label[r.status];
+      rows+='<tr><td>'+(i+1)+'</td><td>'+fmt(r.digits)+'</td><td class="tag '+r.status+'">'+st+'</td><td>'+r.expect+'</td><td>'+r.birth+' / '+r.sex+'</td></tr>';
+    });
+    $('out2').innerHTML='<p class="summary">총 '+lastRows.length+'건: 일치 '+c.ok+', 불일치 '+c.bad+', 2020.10 이후 가능 '+c.warn+', 형식 오류 '+c.err+'</p>'+
+      '<div class="grid-wrap"><table><thead><tr><th>#</th><th>번호</th><th>결과</th><th>계산 검증번호</th><th>생년월일 / 성별</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    $('copyMany').hidden=false;
+  });
+  $('copyMany').addEventListener('click',()=>{
+    const t=['번호\t결과\t계산검증번호\t생년월일\t성별'].concat(lastRows.map(r=>r.error?[r.raw,r.error,'','',''].join('\t'):
+      [fmt(r.digits),!r.dateOk?'날짜 오류':(r.match?'일치':(r.post2020?'불일치(2020.10 이후)':'불일치')),r.expect,r.birth,r.sex].join('\t'))).join('\n');
+    navigator.clipboard.writeText(t).then(()=>{$('copyMany').textContent='복사됨';setTimeout(()=>$('copyMany').textContent='결과 복사',1500);});
+  });
+  $('clear2').addEventListener('click',()=>{$('many').value='';$('out2').innerHTML='';$('copyMany').hidden=true;lastRows=[];});
+
+  const tabs=[['t1','p1'],['t2','p2']];
+  tabs.forEach(([t,p])=>$(t).addEventListener('click',()=>{
+    tabs.forEach(([t2,p2])=>{$(t2).setAttribute('aria-selected',t2===t);$(p2).hidden=t2!==t;});
+  }));
+})();
+</script>
+</body>
+</html>

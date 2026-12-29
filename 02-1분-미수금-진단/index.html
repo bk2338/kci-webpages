@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1분 미수금 진단</title>
+<meta name="claude:search" content="거래대금을 못 받은 사업자가 질문 몇 개에 답하면 소멸시효 예상 시점, 지금 할 일, 준비할 서류를 보여주는 한국어 진단 도구. 빨강과 파랑의 휴대폰용 단계별 화면. 미수금 계산기, 채권 진단, 소멸시효 확인.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181e);--ink:light-dark(#14181f,#f3f4f6);--sub:light-dark(#4a5260,#b4bbc7);--line:light-dark(#c9ced6,#424957);--red:#db0038;--rt:light-dark(#c40032,#ff7a96);--blue:#1d4388;--soft:light-dark(#fdebef,#3a1822)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Noto Sans KR',sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3,p{margin:0}button,select{font:inherit;color:inherit}
+.w{max-width:680px;margin:0 auto;padding-inline:20px}
+:focus-visible{outline:3px solid #2f6fe0;outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--red);color:#fff;padding:20px 0 22px}
+.top .br{font-size:15px;font-weight:700}
+.top h1{font:400 clamp(34px,9vw,48px)/1.12 'Black Han Sans','Noto Sans KR',sans-serif;margin-top:12px}
+.top p{margin-top:8px;font-weight:500}
+</style>
+<header class="top"><div class="w">
+<div class="br">고려신용정보 경남서부지점</div>
+<h1>1분 미수금 진단</h1>
+<p>언제까지 받을 수 있는지, 지금 무엇을 할지 알려드립니다.</p>
+</div></header>
+<style>
+.bar{display:flex;gap:4px;padding:20px 0 6px}.bar i{flex:1;height:7px;background:var(--line)}.bar i.on{background:var(--red)}
+.cnt{font-size:15px;color:var(--sub)}
+#q h2{font-size:25px;line-height:1.3;font-weight:900;margin:12px 0 4px}#q h2:focus{outline:0}
+.hint{color:var(--sub);font-size:16px}
+.opts{display:grid;gap:10px;margin-top:18px}
+.o{display:block;width:100%;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:13px 16px;min-height:58px;cursor:pointer;font-weight:700}
+.o small{display:block;font-size:15px;font-weight:400;color:var(--sub)}
+.o:hover{border-color:var(--ink)}.o[aria-pressed=true]{border-color:var(--red);background:var(--soft)}
+.dt{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin-top:18px}
+.dt label{font-size:15px;font-weight:700}.dt select{display:block;width:100%;margin-top:4px;min-height:56px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:18px}
+.err{color:var(--rt);font-weight:700;margin-top:10px}
+.nav{display:flex;gap:10px;margin:22px 0 40px}
+.b{min-height:54px;padding:0 22px;border-radius:10px;border:2px solid var(--ink);background:none;font-weight:900;cursor:pointer}
+.b.p{background:var(--red);border-color:var(--red);color:#fff;flex:1}
+</style>
+<main class="w">
+<section id="q">
+<div class="bar" id="bar" aria-hidden="true"></div>
+<div class="cnt" id="cnt"></div>
+<h2 id="qt" tabindex="-1"></h2><p class="hint" id="qh"></p>
+<div id="qb"></div><p class="err" id="err" role="alert"></p>
+<div class="nav"><button class="b" id="back" type="button">이전</button><button class="b p" id="next" type="button">다음</button></div>
+</section>
+<style>
+#r{padding:26px 0 40px}#r h2{font-size:28px;line-height:1.3;font-weight:900}#r h2:focus{outline:0}#r>p{margin-top:8px}
+.tl{margin:22px 0 6px}.tr{position:relative;height:44px;background:var(--line);overflow:hidden}.tr b{position:absolute;inset:0 auto 0 0;background:var(--red)}
+.tr span{position:absolute;left:12px;top:9px;color:#fff;font-weight:900}
+.te{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-top:6px}.te b{font-size:17px}
+#r h3{font-size:20px;font-weight:900;margin:28px 0 6px;padding-top:12px;border-top:3px solid var(--ink)}
+#r ol,#r ul{margin:0;padding-left:24px}#r li{padding:6px 0}
+.call{background:var(--blue);color:#fff;padding:20px;margin-top:30px}
+.call a{display:block;color:#fff;text-decoration:none;font:400 clamp(36px,10.5vw,50px)/1.2 'Black Han Sans','Noto Sans KR',sans-serif;white-space:nowrap}
+.fine{font-size:15px;color:var(--sub);margin-top:18px!important}
+#cp{flex:1}
+</style>
+<section id="r" hidden>
+<h2 id="rh" tabindex="-1"></h2><p id="rp"></p>
+<div class="tl" id="tl"></div>
+<h3>지금 할 일</h3><ol id="todo"></ol>
+<h3>상담 때 챙길 것</h3><ul id="docs"></ul>
+<div class="call"><strong>무료 상담 · 이백락 지점장</strong><a href="tel:01045440065">010-4544-0065</a>대표전화 055-757-8500</div>
+<div class="nav" style="margin-bottom:0"><button class="b" id="cp" type="button">결과 복사</button><button class="b" id="again" type="button">다시 하기</button></div>
+<p id="msg" role="status" class="hint"></p>
+<textarea id="tx" hidden readonly rows="8" aria-label="진단 결과" style="width:100%;font:inherit"></textarea>
+<p class="fine">입력한 달의 1일을 기준으로 앞당겨 계산한 예상 시점입니다. 채권 내용, 소송·압류 이력에 따라 달라지므로 서류로 다시 확인해야 합니다. 결과는 회수를 보장하지 않으며, 입력한 내용은 저장하거나 전송하지 않습니다.</p>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),now=new Date(),Y=now.getFullYear(),M=now.getMonth()+1;
+const Q=[
+{k:'type',t:'어떤 돈을 못 받으셨나요?',o:[['goods','물품대금','납품·판매하고 못 받은 돈'],['work','공사대금','공사·시공·설비 대금'],['serv','용역대금','디자인·청소·개발·컨설팅 등'],['short','음식값·숙박료·운송료','시효가 가장 짧은 채권'],['loan','거래처에 빌려준 돈','사업자끼리 빌려준 돈']]},
+{k:'judge',t:'판결이나 지급명령을 이미 받으셨나요?',h:'확정된 지급명령, 조정, 화해도 포함합니다.',o:[['n','아니요',''],['y','네, 확정됐습니다','판결문이나 결정문이 있습니다']]},
+{k:'date',date:1,t:()=>A.judge=='y'?'언제 확정됐나요?':'언제 받기로 한 돈인가요?',h:()=>A.judge=='y'?'확정증명원에 적힌 날짜를 봐주세요.':'여러 건이면 가장 오래된 것을 고르세요. 약속한 날이 없으면 납품·완공한 달을 고르세요.'},
+{k:'ack',skip:()=>A.judge=='y',t:'그 뒤에 일부라도 입금했거나 “갚겠다”고 인정한 적이 있나요?',h:'문자, 카카오톡, 각서, 잔액확인서도 해당합니다.',o:[['n','없습니다',''],['y','있습니다','시효가 그때부터 다시 시작될 수 있습니다']]},
+{k:'ackDate',date:1,skip:()=>A.judge=='y'||A.ack!='y',t:'가장 최근은 언제였나요?',h:'마지막 입금이나 인정한 문자의 달을 고르세요.'},
+{k:'state',t:'거래처는 지금 어떤 상태인가요?',o:[['open','영업 중이고 연락됩니다','약속만 미루고 있습니다'],['avoid','연락을 피합니다','전화를 안 받거나 담당자가 바뀜'],['closed','폐업했거나 상호를 바꿨습니다',''],['court','회생·파산을 신청했습니다','법원 우편물을 받았거나 들었습니다'],['unk','잘 모르겠습니다','']]},
+{k:'proof',multi:1,t:'가지고 있는 자료를 모두 고르세요',h:'없으면 고르지 않고 결과를 보셔도 됩니다.',o:[['c','계약서·발주서',''],['i','거래명세서·세금계산서',''],['b','통장 거래내역',''],['m','문자·카카오톡·메일',''],['s','각서·잔액확인서','']]}
+];
+let A={},i=0,done=false;
+const S=()=>Q.filter(q=>!q.skip||!q.skip()),val=x=>typeof x=='function'?x():x||'';
+const add=(d,m)=>{const t=d.y*12+d.m-1+m;return{y:Math.floor(t/12),m:t%12+1}},n=d=>d.y*12+d.m,fm=d=>d.y+'년 '+d.m+'월';
+const span=m=>{const y=Math.floor(m/12),r=m%12;return[y?y+'년':'',r?r+'개월':''].filter(Boolean).join(' ')||'1개월 미만'};
+function draw(f){
+ const L=S(),q=L[i];$('q').hidden=done;$('r').hidden=!done;if(done){result(f);return}
+ $('bar').innerHTML=L.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('');
+ $('cnt').textContent=`${L.length}개 중 ${i+1}번째`;$('qt').textContent=val(q.t);$('qh').textContent=val(q.h);$('err').textContent='';
+ $('back').hidden=i==0;$('next').hidden=!(q.date||q.multi);$('next').textContent=i==L.length-1?'결과 보기':'다음';
+ if(q.date){const v=A[q.k]||{};
+  $('qb').innerHTML=`<div class="dt"><label>연도<select id="dy"><option value="">선택</option>${Array.from({length:16},(_,j)=>`<option value="${Y-j}">${Y-j}년</option>`).join('')}</select></label><label>월<select id="dm"><option value="">선택</option>${Array.from({length:12},(_,j)=>`<option value="${j+1}">${j+1}월</option>`).join('')}</select></label></div>`;
+  $('dy').value=v.y||'';$('dm').value=v.m||'';
+  $('dy').onchange=$('dm').onchange=()=>{A[q.k]={y:+$('dy').value||0,m:+$('dm').value||0}}
+ }else{
+  $('qb').innerHTML='<div class="opts">'+q.o.map(o=>`<button type="button" class="o" id="o-${o[0]}" data-v="${o[0]}" aria-pressed="${q.multi?(A[q.k]||[]).includes(o[0]):A[q.k]==o[0]}">${o[1]}${o[2]?`<small>${o[2]}</small>`:''}</button>`).join('')+'</div>';
+  $('qb').querySelectorAll('.o').forEach(b=>b.onclick=()=>{const v=b.dataset.v;
+   if(q.multi){const a=A[q.k]=A[q.k]||[];const p=a.indexOf(v);p<0?a.push(v):a.splice(p,1);b.setAttribute('aria-pressed',p<0)}
+   else{A[q.k]=v;go(1)}})
+ }
+ if(f){$('qt').focus({preventScroll:true});$('q').scrollIntoView({block:'start'})}
+}
+function go(d){
+ const L=S(),q=L[i];
+ if(d>0&&q.date){const v=A[q.k];
+  if(!v||!v.y||!v.m){$('err').textContent='연도와 월을 모두 골라 주세요.';return}
+  if(n(v)>Y*12+M){$('err').textContent='아직 오지 않은 날짜입니다. 다시 확인해 주세요.';return}
+  if(q.k=='ackDate'&&n(v)<n(A.date)){$('err').textContent='받기로 한 날('+fm(A.date)+')보다 앞선 날짜입니다.';return}}
+ if(d>0&&i==L.length-1)done=true;else i=Math.max(0,i+d);draw(true)
+}
+function calc(){
+ const yr=A.judge=='y'?10:{goods:3,work:3,serv:3,short:1,loan:5}[A.type];
+ const first=add(A.date,yr*12),useAck=A.judge!='y'&&A.ack=='y',late=useAck&&n(A.ackDate)>=n(first);
+ const st=useAck&&!late?A.ackDate:A.date,end=add(st,yr*12),cur=Y*12+M,left=n(end)-cur;
+ let h,p,todo=[],docs=[];
+ const why=A.judge=='y'?'판결 등으로 확정된 채권은 보통 10년입니다.':{goods:'물품대금은 보통 3년입니다.',work:'공사대금은 보통 3년입니다.',serv:'용역대금은 5년인 경우가 많지만 내용에 따라 3년이 될 수 있어, 안전하게 3년으로 계산했습니다.',short:'음식값·숙박료·운송료는 보통 1년입니다.',loan:'사업자끼리 영업을 위해 빌려준 돈은 보통 5년입니다.'}[A.type];
+ if(late){h='시효가 한 번 지난 뒤 인정받은 채권입니다';p=why+' 이미 지난 뒤에 갚겠다고 했다면 다시 받을 수 있는 경우도 있어, 문자나 입금 내역을 꼭 확인해야 합니다.'}
+ else if(left<=0){h='시효가 지났을 수 있습니다';p=why+' 다만 소송, 가압류, 일부 입금이 있었다면 아직 남아 있을 수 있으니 서류를 확인해 보세요.'}
+ else if(left<=6){h='서둘러야 합니다. '+span(left)+' 정도 남았습니다';p=why+' 지금은 독촉보다 시효를 멈추는 조치가 먼저입니다.'}
+ else if(left<=12){h='1년 안에 시효가 끝날 수 있습니다';p=why+' 지금 조치를 시작하면 준비할 시간이 있습니다.'}
+ else{h='아직 '+span(left)+' 정도 남았습니다';p=why+' 시간이 있어도 상대방 재산은 줄어들 수 있으니 미루지 마세요.'}
+ if(A.state=='court'){todo.push('법원에서 온 서류의 채권 신고 기한을 가장 먼저 확인하세요.','직접 독촉하지 말고, 사건번호와 결정문을 챙겨 상담하세요. 개별 추심이 제한될 수 있습니다.')}
+ else{
+  if(late||left<=0)todo.push('소송, 가압류, 일부 입금, 각서가 있었는지 날짜와 함께 찾아보세요.');
+  else if(left<=6)todo.push('이번 주 안에 상담받고 지급명령, 소송, 가압류 중 맞는 방법을 정하세요.','내용증명만 보내고 기다리지 마세요. 6개월 안에 소송이나 가압류 등이 이어져야 합니다.');
+  if(A.state=='open')todo.push('남은 금액과 갚을 날짜를 적은 잔액확인서나 각서를 받아 두세요.');
+  if(A.state=='avoid')todo.push('전화 대신 문자로 금액과 기한을 남겨 기록을 만드세요.','거래은행, 납품처, 차량처럼 재산 단서가 될 내용을 적어 두세요.');
+  if(A.state=='closed')todo.push('홈택스에서 사업자번호로 휴폐업 상태를 확인하세요.','개인사업자는 폐업해도 대표 본인에게 청구할 수 있습니다. 법인이면 연대보증이나 이어서 영업하는 새 회사가 있는지 보세요.');
+  if(A.state=='unk')todo.push('사업자번호로 영업 상태부터 확인하세요. 홈택스에서 무료로 볼 수 있습니다.');
+  if(A.judge=='y')todo.push('판결이 있으니 상대방 재산을 찾아 압류할 수 있는지 상담하세요.');
+  else if(!late&&left>6)todo.push('약속한 날이 또 지나면 지급명령이나 추심 위임을 검토하세요.');
+ }
+ const h2=A.proof||[],nm={c:'계약서·발주서',i:'거래명세서·세금계산서',b:'통장 거래내역',m:'문자·카카오톡·메일',s:'각서·잔액확인서'};
+ if(A.judge=='y')docs.push('판결문·결정문, 송달증명원, 확정증명원');
+ h2.forEach(k=>docs.push(nm[k]+' (있음)'));
+ if(!h2.includes('i')&&A.type!='loan')docs.push('거래명세서나 세금계산서 (홈택스에서 다시 뽑을 수 있는지 확인)');
+ if(!h2.includes('b'))docs.push('통장 거래내역 (은행 앱에서 발급)');
+ if(!h2.length&&A.judge!='y')docs.push('금액이나 약속이 나온 문자, 통화 기록이라도 모아 두세요');
+ docs.push('거래처 상호, 사업자번호, 주소');
+ return{h,p,todo,docs,st,end,left,yr,late,cur}
+}
+let R;
+function result(f){
+ R=calc();$('rh').textContent=R.h;$('rp').textContent=R.p;
+ const pc=Math.min(100,Math.max(0,(R.cur-n(R.st))/(R.yr*12)*100));
+ $('tl').innerHTML=R.late?'':`<div class="tr"><b style="width:${pc}%"></b>${pc>34?`<span>${R.left<=0?'기간 지남':'지난 기간 '+Math.round(pc)+'%'}</span>`:''}</div><div class="te"><div>시작<br><b>${fm(R.st)}</b></div><div style="text-align:right">시효 예상 시점<br><b>${fm(R.end)}</b></div></div>`;
+ $('todo').innerHTML=R.todo.map(x=>`<li>${x}</li>`).join('');$('docs').innerHTML=R.docs.map(x=>`<li>${x}</li>`).join('');
+ $('msg').textContent='';$('tx').hidden=true;if(f){$('rh').focus({preventScroll:true});scrollTo(0,0)}
+}
+$('back').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('again').onclick=()=>{A={};i=0;done=false;draw(true)};
+$('cp').onclick=async()=>{
+ const t=`[1분 미수금 진단]\n${R.h}\n채권: ${Q[0].o.find(o=>o[0]==A.type)[1]}\n${R.late?'':'시효 예상 시점: '+fm(R.end)+'\n'}\n지금 할 일\n${R.todo.map((x,j)=>(j+1)+'. '+x).join('\n')}\n\n상담: 고려신용정보 경남서부지점 이백락 지점장 010-4544-0065`;
+ try{await navigator.clipboard.writeText(t);$('msg').textContent='복사했습니다. 문자나 카카오톡에 붙여 넣으세요.'}
+ catch(e){$('tx').value=t;$('tx').hidden=false;$('tx').select();$('msg').textContent='자동 복사가 막혀 있습니다. 아래 글을 길게 눌러 복사하세요.'}
+};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({A,i,done}));
+const start=d=>{if(d&&d.A){A=d.A;i=d.i|0;done=!!d.done}draw(false)};
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>

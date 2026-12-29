@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>집행권원 이행금액 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --paper:#EEF0EC;--surface:#F8F9F6;--ink:#1E2329;--muted:#5D6670;--line:#C9CEC8;
+  --seal:#B8322A;--seal-soft:#F6E3E0;--accent:#2F5D62;--accent-ink:#FFFFFF;--warn:#8A5A00;--warn-soft:#FBF0D6;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#15191C;--surface:#1C2125;--ink:#E6E8E4;--muted:#9AA3A8;--line:#2E363B;
+  --seal:#E0574B;--seal-soft:#3A1F1C;--accent:#6FA8AE;--accent-ink:#0F1416;--warn:#E8B85A;--warn-soft:#3A2F17;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#15191C;--surface:#1C2125;--ink:#E6E8E4;--muted:#9AA3A8;--line:#2E363B;
+  --seal:#E0574B;--seal-soft:#3A1F1C;--accent:#6FA8AE;--accent-ink:#0F1416;--warn:#E8B85A;--warn-soft:#3A2F17;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:18px}
+h1{font-family:"Noto Serif KR",serif;font-weight:800;font-size:clamp(26px,4.4vw,38px);line-height:1.2;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:6px 0 0;max-width:46em}
+.base{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.base input{font-size:17px}
+section.step{display:grid;grid-template-columns:44px 1fr;gap:0 18px;padding:28px 0;border-bottom:1px solid var(--line)}
+.num{font-family:"Noto Serif KR",serif;font-weight:800;font-size:26px;color:var(--accent);line-height:1.1}
+h2{font-family:"Noto Serif KR",serif;font-weight:600;font-size:20px;margin:0 0 4px}
+.hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:0}
+textarea{width:100%;min-height:200px;font-size:13px;line-height:1.55}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;border-radius:4px;border:1px solid var(--accent);background:transparent;color:var(--accent);padding:7px 14px;font-weight:500}
+button.primary{background:var(--accent);color:var(--accent-ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{border-color:transparent;padding:4px 8px}
+button.del{border-color:transparent;color:var(--seal);padding:2px 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.drop{border:1.5px dashed var(--line);border-radius:6px;padding:26px;text-align:center;background:var(--surface);cursor:pointer}
+.drop.over{border-color:var(--accent)}
+.drop strong{display:block;font-size:16px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.thumb{width:74px;text-align:center;font-size:11px;color:var(--muted)}
+.thumb img{width:74px;height:104px;object-fit:cover;border:1px solid var(--line);display:block;background:#fff}
+.log{font-size:13.5px;color:var(--muted);margin:10px 0 0;white-space:pre-line}
+.log.err{color:var(--seal)}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--accent);font-weight:500}
+.notice{background:var(--warn-soft);color:var(--warn);border-radius:4px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+.doc{margin:0 0 30px}
+.dochead{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:12px}
+.dochead b{font-family:"Noto Serif KR",serif;font-size:18px}
+.dochead span{color:var(--muted);font-size:13.5px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;margin-bottom:14px;font-size:13px}
+.meta label{display:flex;flex-direction:column;gap:2px;color:var(--muted)}
+.meta input{color:var(--ink)}
+.ob{border-left:3px solid var(--line);padding:4px 0 14px 16px;margin:0 0 18px}
+.ob.joint{border-left-color:var(--accent)}
+.obtop{display:grid;grid-template-columns:2fr 1.4fr 1fr 1.3fr auto;gap:8px;align-items:end}
+.obtop label,.mini label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+.obtop input,.obtop select{color:var(--ink)}
+.debtor input{font-weight:600;font-size:16px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+.tbl{overflow-x:auto;margin-top:10px}
+th{font-weight:500;color:var(--muted);text-align:left;font-size:12px;padding:4px 6px;border-bottom:1px solid var(--line)}
+td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input{width:100%}
+td.n,th.n{text-align:right}
+.need{background:var(--seal-soft)}
+.needtxt{color:var(--seal);font-size:12px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 16px;margin-top:12px;padding:10px 12px;background:var(--surface);border-radius:4px}
+.res div{display:flex;flex-direction:column}
+.res span{font-size:12px;color:var(--muted)}
+.res b{font-size:16px;font-weight:600}
+.res .tot b{color:var(--seal)}
+.cond{font-size:13px;color:var(--muted);margin-top:8px;white-space:pre-line}
+.calc{font-size:12.5px}
+.seal{display:inline-block;border:3px double var(--seal);color:var(--seal);padding:14px 22px;transform:rotate(-1.5deg);margin:6px 0 14px}
+.seal small{display:block;font-size:13px;letter-spacing:.02em}
+.seal strong{font-family:"Noto Serif KR",serif;font-size:clamp(24px,4.6vw,34px);font-weight:800;line-height:1.25}
+.sumtbl td,.sumtbl th{white-space:nowrap}
+footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:right}
+.hidden{display:none!important}
+@media (max-width:720px){
+  .obtop{grid-template-columns:1fr 1fr}
+  .obtop .debtor{grid-column:1/-1}
+  section.step{grid-template-columns:1fr}
+  .num{margin-bottom:6px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>집행권원 이행금액 계산기</h1>
+    <p class="sub">판결문·공정증서·지급명령·화해조서를 올리면 주문을 읽어 채무자별 원금과 이자를 계산하고 엑셀로 내려받습니다.</p>
+  </div>
+  <label class="base">이자산정일(기준일)<input type="date" id="baseDate"></label>
+</header>
+
+<section class="step">
+  <div class="num">1</div>
+  <div>
+    <h2>문서 첨부</h2>
+    <p class="hint">스캔 이미지(JPG·PNG·TIF), PDF를 여러 개 함께 올릴 수 있습니다. 한 파일에 판결이 여러 건 묶여 있어도 사건별로 나눠 읽습니다.</p>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="파일 선택">
+      <strong>파일을 끌어다 놓거나 눌러서 선택</strong>
+      <span class="hint">JPG · PNG · TIF · PDF</span>
+    </div>
+    <input type="file" id="file" multiple accept="image/*,.tif,.tiff,.pdf,application/pdf" class="hidden">
+    <div class="thumbs" id="thumbs"></div>
+    <p class="log" id="loadLog"></p>
+    <details id="pasteBox">
+      <summary>문서 내용을 텍스트로 붙여넣기</summary>
+      <p class="hint">이미 텍스트로 된 판결문이 있다면 여기에 붙여넣고 바로 판독할 수 있습니다.</p>
+      <textarea id="pasteText" placeholder="주문 부분을 포함해 붙여넣으세요"></textarea>
+    </details>
+  </div>
+</section>
+
+<section class="step">
+  <div class="num">2</div>
+  <div>
+    <h2>자동 판독</h2>
+    <p class="hint">본문을 옮겨 적은 뒤 주문에서 인용된 금전 지급 의무만 뽑아냅니다. 10쪽 기준 1~3분 정도 걸립니다.</p>
+    <div id="noAuto" class="notice hidden">이 화면에서는 자동 판독을 쓸 수 없습니다. 아래 3단계에서 채무자를 직접 추가해 계산할 수 있습니다.</div>
+    <div class="row">
+      <button class="primary" id="runBtn" disabled>판독 시작</button>
+      <button id="stopBtn" class="hidden">중지</button>
+    </div>
+    <p class="log" id="runLog"></p>
+    <details id="transBox" class="hidden">
+      <summary>옮겨 적은 본문 보기·고치기</summary>
+      <p class="hint">숫자나 날짜가 잘못 읽혔다면 여기서 고친 뒤 다시 분석하세요.</p>
+      <textarea id="transText"></textarea>
+      <div class="row" style="margin-top:8px"><button id="reBtn">고친 본문으로 다시 분석</button></div>
+    </details>
+  </div>
+</section>
+
+<section class="step">
+  <div class="num">3</div>
+  <div>
+    <h2>검토·수정</h2>
+    <p class="hint">판독 결과는 반드시 원본과 대조하세요. 붉은 칸은 날짜가 확정되지 않아 직접 입력해야 하는 곳입니다. 변제받은 금액을 넣으면 이자 → 원금 순으로 충당해 다시 계산합니다.</p>
+    <div id="docs"></div>
+    <div class="row"><button id="addDoc">사건 직접 추가</button></div>
+  </div>
+</section>
+
+<section class="step">
+  <div class="num">4</div>
+  <div>
+    <h2>합계·내보내기</h2>
+    <div id="summary"><p class="hint">계산할 채무자가 아직 없습니다. 문서를 판독하거나 사건을 직접 추가하세요.</p></div>
+    <div class="row" style="margin-top:12px"><button class="primary" id="xlsBtn" disabled>엑셀 내려받기</button></div>
+    <p class="log" id="xlsLog"></p>
+  </div>
+</section>
+
+<footer>Design &amp; Made by 이백락</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>(n==null||isNaN(n))?'-':Math.floor(n).toLocaleString('ko-KR');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dn=s=>{if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const ds=n=>new Date(n*864e5).toISOString().slice(0,10);
+const yOf=n=>new Date(n*864e5).getUTCFullYear();
+const yLen=y=>((y%4===0&&y%100!==0)||y%400===0)?366:365;
+const yEndN=y=>Date.UTC(y,11,31)/864e5;
+const toNum=v=>{const s=String(v??'').replace(/[^\d.\-]/g,'');return s?Number(s):0};
+let uid=0;const nid=()=>'k'+(++uid);
+
+const state={pages:[],textPages:[],docs:[],base:today(),transcript:''};
+$('#baseDate').value=state.base;
+$('#baseDate').addEventListener('change',e=>{state.base=e.target.value||today();refreshAll()});
+
+/* ---------- 1. 파일 읽기 ---------- */
+const drop=$('#drop'),fileIn=$('#file');
+drop.addEventListener('click',()=>fileIn.click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileIn.click()}});
+['dragover','dragenter'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>handleFiles(e.dataTransfer.files));
+fileIn.addEventListener('change',e=>{handleFiles(e.target.files);fileIn.value=''});
+$('#pasteText').addEventListener('input',updateRunBtn);
+
+const loadLog=$('#loadLog');
+function canvasFrom(src,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(src,0,0,w,h);return c}
+function blobOf(c,q){return new Promise(r=>c.toBlob(r,'image/jpeg',q||0.86))}
+async function addCanvasPage(c,label){
+  const W=Math.min(c.width,1500),H=Math.round(c.height*W/c.width);
+  const base=canvasFrom(c,W,H);
+  const parts=[];
+  if(H>W*1.15){
+    const h=Math.round(H*0.54);
+    for(const top of [0,H-h]){const p=document.createElement('canvas');p.width=W;p.height=h;p.getContext('2d').drawImage(base,0,top,W,h,0,0,W,h);parts.push(await blobOf(p))}
+  }else parts.push(await blobOf(base));
+  const tw=148,th=Math.round(H*tw/W);
+  const thumb=canvasFrom(base,tw,th).toDataURL('image/jpeg',0.7);
+  state.pages.push({label,parts,thumb});
+}
+async function readImageFile(f){
+  try{const bmp=await createImageBitmap(f);const c=canvasFrom(bmp,bmp.width,bmp.height);bmp.close&&bmp.close();return[c]}catch(e){}
+  if(/\.tiff?$/i.test(f.name)||/tiff/.test(f.type)){
+    if(!window.UTIF)throw new Error('TIF 해석 모듈을 불러오지 못했습니다');
+    const buf=await f.arrayBuffer();const ifds=UTIF.decode(buf);const out=[];
+    for(const ifd of ifds){
+      UTIF.decodeImage(buf,ifd,ifds);
+      const w=ifd.width,h=ifd.height;if(!w||!h)continue;
+      const rgba=UTIF.toRGBA8(ifd);const c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer,rgba.byteOffset,w*h*4),w,h),0,0);
+      out.push(c);
+    }
+    return out;
+  }
+  throw new Error('이미지를 열 수 없습니다');
+}
+async function readPdf(f,name){
+  if(!window.pdfjsLib)throw new Error('PDF 모듈을 불러오지 못했습니다');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+  for(let i=1;i<=pdf.numPages;i++){
+    const pg=await pdf.getPage(i);
+    const tc=await pg.getTextContent();
+    const txt=tc.items.map(t=>t.str+(t.hasEOL?'\n':'')).join('').trim();
+    const vp0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:1500/vp0.width});
+    const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    if(txt.replace(/\s/g,'').length>150){
+      state.textPages.push({label:name+' '+i+'쪽',text:txt});
+      const tw=148,th=Math.round(c.height*tw/c.width);
+      state.pages.push({label:name+' '+i+'쪽',parts:[],thumb:canvasFrom(c,tw,th).toDataURL('image/jpeg',0.7),text:true});
+    }else await addCanvasPage(c,name+' '+i+'쪽');
+    loadLog.textContent=name+' '+i+'/'+pdf.numPages+'쪽 읽는 중';
+  }
+}
+async function handleFiles(list){
+  const files=[...list];if(!files.length)return;
+  loadLog.classList.remove('err');
+  for(const f of files){
+    const short=f.name.length>18?f.name.slice(0,16)+'…':f.name;
+    try{
+      loadLog.textContent=f.name+' 읽는 중';
+      if(/pdf/.test(f.type)||/\.pdf$/i.test(f.name))await readPdf(f,short);
+      else{const cs=await readImageFile(f);for(let i=0;i<cs.length;i++)await addCanvasPage(cs[i],short+(cs.length>1?' '+(i+1)+'쪽':''))}
+    }catch(e){loadLog.classList.add('err');loadLog.textContent=f.name+': '+e.message;renderThumbs();updateRunBtn();return}
+  }
+  loadLog.textContent='총 '+state.pages.length+'쪽 준비됨';
+  renderThumbs();updateRunBtn();
+}
+function renderThumbs(){
+  $('#thumbs').innerHTML=state.pages.map((p,i)=>`<div class="thumb"><img src="${p.thumb}" alt="${esc(p.label)}"><div>${esc(p.label)}</div><button class="del" data-rm="${i}" aria-label="${esc(p.label)} 빼기">빼기</button></div>`).join('')+(state.pages.length?`<div class="thumb"><button class="ghost" id="clearPages">모두 지우기</button></div>`:'');
+}
+$('#thumbs').addEventListener('click',e=>{
+  if(e.target.id==='clearPages'){state.pages=[];state.textPages=[];loadLog.textContent='';renderThumbs();updateRunBtn();return}
+  const i=e.target.dataset.rm;if(i==null)return;
+  const p=state.pages.splice(+i,1)[0];
+  if(p&&p.text)state.textPages=state.textPages.filter(t=>t.label!==p.label);
+  renderThumbs();updateRunBtn();
+});
+
+/* ---------- 2. 자동 판독 ---------- */
+let sample=null,limits=null,ctl=null,busy=false;
+function updateRunBtn(){$('#runBtn').disabled=busy||!sample||!(state.pages.length||$('#pasteText').value.trim())}
+(async()=>{
+  try{sample=window.claude?await window.claude.use('sample'):null}catch(e){sample=null}
+  if(sample){try{limits=await sample.limits()}catch(e){limits=null}}
+  if(!sample)$('#noAuto').classList.remove('hidden');
+  updateRunBtn();
+})();
+const runLog=$('#runLog');
+function failMsg(e){
+  const c=e&&e.code;
+  if(c==='not_granted')return '사용 허락이 없어 판독을 진행하지 않았습니다. 3단계에서 직접 입력할 수 있습니다.';
+  if(c==='rate_limited')return '요청이 몰려 잠시 멈췄습니다. 1~2분 뒤 다시 시작하세요.';
+  if(c==='aborted')return '판독을 중지했습니다.';
+  if(c==='images_unavailable')return '이 화면에서는 이미지 판독을 쓸 수 없습니다. PDF 텍스트나 붙여넣기를 이용하세요.';
+  return '판독하지 못했습니다'+(e&&e.message?': '+e.message:'')+'. 다시 시작하거나 본문을 붙여넣어 보세요.';
+}
+const OCR_PROMPT=(labels)=>`다음 이미지들은 한국의 집행권원 문서(판결문, 공정증서, 지급명령, 화해·조정조서 등)를 스캔한 것입니다. 이미지 순서와 각 이미지의 위치는 다음과 같습니다(한 쪽을 위·아래로 나눈 경우 겹치는 줄이 있으니 한 번만 적으세요):
+${labels.map((l,i)=>`${i+1}. ${l}`).join('\n')}
+
+할 일: 인쇄된 본문을 원문 그대로, 빠짐없이, 순서대로 옮겨 적으세요.
+- 숫자, 금액(억·만 원 포함), 날짜, 이율, 사건번호, 당사자 이름은 한 글자도 바꾸지 말고 정확히 적습니다.
+- 손글씨 메모, 밑줄, 동그라미, 도장, 워터마크, 상단의 출력·다운로드 정보 줄은 적지 않습니다.
+- 쪽이 바뀌는 곳에는 "=== (위치 표시) ===" 한 줄을 넣습니다.
+- 설명이나 요약 없이 옮겨 적은 본문만 출력합니다.`;
+const EXTRACT_PROMPT=(text,base)=>`아래는 한국 집행권원 문서(판결문·공정증서·지급명령·화해조서·조정조서 등)의 본문입니다. 한 본문에 여러 사건이 섞여 있을 수 있습니다. 사건마다 채권자가 각 채무자에게 받을 수 있는 금전 지급 의무를 정확히 뽑아 JSON으로만 답하세요.
+
+규칙
+1. 판결·지급명령·조서는 "주문" 또는 "조정/화해 조항"만 근거로 합니다. "청구취지"는 근거로 쓰지 않습니다. 공정증서는 채무 승인·변제 약정·지연손해금·강제집행 인낙 조항을 근거로 합니다.
+2. 청구가 기각된 피고는 dismissed에만 넣고 obligations에는 넣지 않습니다.
+3. 금액은 원 단위 정수로 바꿉니다(20억 원 = 2000000000, 4,000만 원 = 40000000).
+4. 이자·지연손해금은 구간(segments)으로 나눕니다. "2023. 8. 1.부터 다 갚는 날까지 연 12%"는 {"from":"2023-08-01","to":null,"rate":0.12}. "2023. 3. 1.부터 2023. 9. 5.까지 연 5%, 그 다음 날부터 다 갚는 날까지 연 12%"는 두 구간. 구간 끝이 "다 갚는 날까지"이면 to는 null.
+5. 기산일이 날짜로 적혀 있지 않으면(예: 소장 부본 송달일 다음 날, 이 사건 판결 선고일 다음 날, 변제기 다음 날) from은 null로 두고 from_text에 원문 표현을 그대로 적습니다. 본문 다른 곳에서 그 날짜가 확인되면 from에 날짜를 넣고 from_text에 근거를 적습니다. 끝 날짜도 같은 방식(to, to_text)입니다.
+6. 여러 채무자가 "공동하여", "연대하여", "합동하여" 같은 금액을 책임지면 같은 joint_group 값(예: "사건번호-1")을 붙이고, 그 금액의 주채무자도 같은 그룹에 넣습니다. liability에는 단독, 각자, 공동, 연대, 합동, 부진정연대 중 하나를 적고, cap_note에 한도·범위(예: "모브호텔 채무 20억 원 중 10억 원 범위")를 적습니다.
+7. 원금·이자 외의 확정 금액(위약금, 확정 지연손해금 등)은 other_amounts에 넣습니다.
+8. 분할변제, 변제기, 기한이익상실, 조건부 이행, 동시이행 같은 이행 조건은 conditions에 원문 취지대로 적습니다.
+9. 소송비용 부담, 가집행 여부도 적습니다. 읽기 어렵거나 모호한 부분은 warnings에 적습니다. 추측으로 숫자를 만들지 않습니다.
+10. 날짜 형식은 YYYY-MM-DD, 이율은 소수(연 12% = 0.12).
+
+JSON 형식
+{"documents":[{"doc_type":"판결|공정증서|지급명령|화해조서|조정조서|기타","court":"","case_no":"","case_name":"","creditor":"","decision_date":"YYYY-MM-DD|null","provisional_execution":true,"obligations":[{"debtor":"","liability":"단독","joint_group":null,"cap_note":"","principal":0,"principal_label":"원금","segments":[{"from":"YYYY-MM-DD|null","from_text":"","to":"YYYY-MM-DD|null","to_text":"","rate":0.12}],"other_amounts":[{"label":"","amount":0}],"conditions":"","source":"근거가 된 주문 문장 요약"}],"dismissed":["이름"],"costs_note":"","warnings":[""]}]}
+
+참고 기준일: ${base}
+
+본문
+"""
+${text}
+"""`;
+async function runAll(){
+  if(!sample||busy)return;
+  busy=true;updateRunBtn();ctl=new AbortController();$('#stopBtn').classList.remove('hidden');runLog.classList.remove('err');
+  try{
+    let chunks=[];
+    const paste=$('#pasteText').value.trim();
+    if(paste)chunks.push(paste);
+    for(const t of state.textPages)chunks.push('=== '+t.label+' ===\n'+t.text);
+    const imgs=[];
+    for(const p of state.pages){if(p.text)continue;p.parts.forEach((b,i)=>imgs.push({b,label:p.label+(p.parts.length>1?(i?' 아래쪽':' 위쪽'):'')}))}
+    if(imgs.length){
+      if(!limits||!limits.images){throw {code:'images_unavailable'}}
+      const per=Math.max(1,Math.min(limits.images.maxCount||6,8));
+      const total=Math.ceil(imgs.length/per);
+      for(let k=0;k<total;k++){
+        const batch=imgs.slice(k*per,(k+1)*per);
+        runLog.textContent=`본문 옮겨 적는 중 (${k+1}/${total})`;
+        const r=await sample(OCR_PROMPT(batch.map(x=>x.label)),{images:batch.map(x=>x.b),signal:ctl.signal});
+        chunks.push(r.text.trim());
+      }
+    }
+    state.transcript=chunks.join('\n\n');
+    $('#transText').value=state.transcript;$('#transBox').classList.remove('hidden');
+    await extract(state.transcript);
+  }catch(e){runLog.classList.add('err');runLog.textContent=failMsg(e)}
+  finally{busy=false;ctl=null;$('#stopBtn').classList.add('hidden');updateRunBtn()}
+}
+async function extract(text){
+  runLog.textContent='주문 분석 중 (1분 안팎)';
+  const data=await sample.json(EXTRACT_PROMPT(text,state.base),{modelTier:'complex',signal:ctl?ctl.signal:undefined});
+  const docs=(data&&data.documents)||[];
+  if(!docs.length){runLog.classList.add('err');runLog.textContent='금전 지급 의무를 찾지 못했습니다. 본문에 주문이 포함됐는지 확인하세요.';return}
+  for(const d of docs)state.docs.push(normDoc(d));
+  const nOb=docs.reduce((a,d)=>a+((d.obligations||[]).length),0);
+  runLog.textContent=`${docs.length}건 문서에서 채무자 ${nOb}명을 찾았습니다. 3단계에서 원본과 대조하세요.`;
+  renderDocs();
+}
+$('#runBtn').addEventListener('click',runAll);
+$('#stopBtn').addEventListener('click',()=>ctl&&ctl.abort());
+$('#reBtn').addEventListener('click',async()=>{
+  if(!sample||busy)return;const t=$('#transText').value.trim();if(!t)return;
+  if(state.docs.length&&!confirm('지금 3단계의 판독 결과를 지우고 다시 분석할까요?'))return;
+  state.docs=[];renderDocs();
+  busy=true;updateRunBtn();ctl=new AbortController();$('#stopBtn').classList.remove('hidden');runLog.classList.remove('err');
+  try{await extract(t)}catch(e){runLog.classList.add('err');runLog.textContent=failMsg(e)}
+  finally{busy=false;ctl=null;$('#stopBtn').classList.add('hidden');updateRunBtn()}
+});
+
+/* ---------- 데이터 정리 ---------- */
+const okDate=v=>(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v))?v:'';
+function normDoc(d){
+  return{id:nid(),doc_type:d.doc_type||'판결',court:d.court||'',case_no:d.case_no||'',case_name:d.case_name||'',creditor:d.creditor||'',
+    decision_date:okDate(d.decision_date),provisional_execution:!!d.provisional_execution,
+    dismissed:(d.dismissed||[]).filter(Boolean).join(', '),costs_note:d.costs_note||'',warnings:(d.warnings||[]).filter(Boolean),
+    obligations:(d.obligations||[]).map(normOb)};
+}
+function normOb(o){
+  o=o||{};
+  return{id:nid(),debtor:o.debtor||'',liability:o.liability||'단독',joint_group:o.joint_group||'',cap_note:o.cap_note||'',
+    principal:Math.round(toNum(o.principal)),principal_label:o.principal_label||'원금',
+    segments:(o.segments&&o.segments.length?o.segments:[{}]).map(s=>({id:nid(),from:okDate(s.from),from_text:s.from_text||'',to:okDate(s.to),to_text:s.to_text||'',rate:s.rate==null?'':+(s.rate*100).toFixed(4)})),
+    other:(o.other_amounts||[]).filter(a=>a&&a.amount).map(a=>({label:a.label||'기타',amount:Math.round(toNum(a.amount))})),
+    payments:[],conditions:o.conditions||'',source:o.source||''};
+}
+
+/* ---------- 계산 ---------- */
+function calc(ob){
+  const base=dn(state.base);const res={rows:[],interest:0,paid:0,P:ob.principal,I:0,missing:false,other:ob.other.reduce((a,x)=>a+x.amount,0)};
+  const segs=[];
+  for(const s of ob.segments){
+    const a=dn(s.from);if(a==null){if(s.rate!==''&&s.rate!=null)res.missing=true;continue}
+    let b=s.to?dn(s.to):base;if(b==null||b>base)b=base;
+    const r=Number(s.rate)/100;if(!(r>=0))continue;
+    if(a<=b)segs.push({a,b,r});
+  }
+  segs.sort((x,y)=>x.a-y.a);
+  const pays=ob.payments.map(p=>({d:dn(p.date),amt:toNum(p.amount)})).filter(p=>p.d!=null&&p.amt>0&&p.d<=base).sort((x,y)=>x.d-y.d);
+  let P=ob.principal,I=0,pi=0;
+  const pay=p=>{const toI=Math.min(I,p.amt);I-=toI;const toP=Math.min(P,p.amt-toI);P-=toP;res.paid+=p.amt;
+    res.rows.push({type:'변제',a:p.d,b:p.d,amt:p.amt,toI,toP,P,over:p.amt-toI-toP})};
+  for(const s of segs){
+    let a=s.a;
+    while(pi<pays.length&&pays[pi].d<a)pay(pays[pi++]);
+    while(a<=s.b){
+      let b=Math.min(s.b,yEndN(yOf(a)));
+      if(pi<pays.length&&pays[pi].d>=a&&pays[pi].d<b)b=pays[pi].d;
+      const days=b-a+1,yl=yLen(yOf(a)),it=P*s.r*days/yl;
+      I+=it;res.interest+=it;res.rows.push({type:'이자',a,b,days,yl,P,r:s.r,amt:it});
+      while(pi<pays.length&&pays[pi].d===b)pay(pays[pi++]);
+      a=b+1;
+    }
+  }
+  while(pi<pays.length)pay(pays[pi++]);
+  res.P=P;res.I=Math.floor(I);res.interest=Math.floor(res.interest);res.total=Math.floor(P)+res.I+res.other;
+  return res;
+}
+
+/* ---------- 3. 화면 ---------- */
+const LIAB=['단독','각자','공동','연대','합동','부진정연대'];
+const DOCT=['판결','공정증서','지급명령','화해조서','조정조서','기타'];
+function renderDocs(){
+  const box=$('#docs');
+  box.innerHTML=state.docs.map(d=>`
+  <div class="doc" data-doc="${d.id}">
+    <div class="dochead"><b>${esc(d.case_no||'사건번호 미기재')}</b><span>${esc(d.doc_type)} ${esc(d.case_name)}</span><button class="del" data-act="rmdoc">사건 삭제</button></div>
+    ${d.warnings.length?`<div class="notice">${d.warnings.map(esc).join('<br>')}</div>`:''}
+    <div class="meta">
+      <label>문서 종류<select data-f="doc_type">${DOCT.map(t=>`<option${t===d.doc_type?' selected':''}>${t}</option>`).join('')}</select></label>
+      <label>사건번호<input data-f="case_no" value="${esc(d.case_no)}"></label>
+      <label>사건명<input data-f="case_name" value="${esc(d.case_name)}"></label>
+      <label>법원·작성기관<input data-f="court" value="${esc(d.court)}"></label>
+      <label>채권자<input data-f="creditor" value="${esc(d.creditor)}"></label>
+      <label>선고·작성일<input type="date" data-f="decision_date" value="${esc(d.decision_date)}"></label>
+      <label>청구 기각·제외<input data-f="dismissed" value="${esc(d.dismissed)}"></label>
+      <label>소송비용·가집행<input data-f="costs_note" value="${esc(d.costs_note+(d.provisional_execution&&!/가집행/.test(d.costs_note)?' / 가집행 가능':''))}"></label>
+    </div>
+    ${d.obligations.map(o=>obHTML(o)).join('')}
+    <button data-act="addob">채무자 추가</button>
+  </div>`).join('');
+  refreshAll();
+}
+function obHTML(o){
+  return`<div class="ob${o.joint_group?' joint':''}" data-ob="${o.id}">
+  <div class="obtop">
+    <label class="debtor">채무자<input data-o="debtor" value="${esc(o.debtor)}" placeholder="이름 또는 상호"></label>
+    <label>원금(원)<input data-o="principal" inputmode="numeric" value="${o.principal?o.principal.toLocaleString('ko-KR'):''}"></label>
+    <label>책임형태<select data-o="liability">${LIAB.map(t=>`<option${t===o.liability?' selected':''}>${t}</option>`).join('')}</select></label>
+    <label>공동책임 묶음<input data-o="joint_group" value="${esc(o.joint_group)}" placeholder="없으면 비움"></label>
+    <button class="del" data-act="rmob" aria-label="채무자 삭제">삭제</button>
+  </div>
+  ${o.cap_note?`<div class="cond">범위: ${esc(o.cap_note)}</div>`:''}
+  <div class="tbl"><table><thead><tr><th>이자 기산일</th><th>종료일 (비우면 기준일)</th><th class="n">연 이율 %</th><th></th></tr></thead><tbody>
+  ${o.segments.map(s=>`<tr data-seg="${s.id}">
+    <td class="${!s.from?'need':''}"><input type="date" data-s="from" value="${esc(s.from)}">${!s.from&&s.from_text?`<div class="needtxt">${esc(s.from_text)}</div>`:''}</td>
+    <td><input type="date" data-s="to" value="${esc(s.to)}">${s.to_text?`<div class="needtxt">${esc(s.to_text)}</div>`:''}</td>
+    <td class="n"><input data-s="rate" inputmode="decimal" value="${esc(s.rate)}" style="text-align:right;max-width:90px"></td>
+    <td><button class="del" data-act="rmseg" aria-label="구간 삭제">×</button></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="row" style="margin-top:6px"><button class="ghost" data-act="addseg">이자 구간 추가</button><button class="ghost" data-act="addpay">변제 내역 추가</button></div>
+  ${o.payments.length?`<div class="tbl"><table><thead><tr><th>변제일</th><th class="n">변제액(원)</th><th></th></tr></thead><tbody>
+  ${o.payments.map((p,i)=>`<tr data-pay="${i}"><td><input type="date" data-p="date" value="${esc(p.date)}"></td><td class="n"><input data-p="amount" inputmode="numeric" value="${p.amount?toNum(p.amount).toLocaleString('ko-KR'):''}" style="text-align:right"></td><td><button class="del" data-act="rmpay" aria-label="변제 삭제">×</button></td></tr>`).join('')}
+  </tbody></table></div>`:''}
+  ${o.other.length?`<div class="cond">기타 확정금액: ${o.other.map(a=>esc(a.label)+' '+won(a.amount)+'원').join(', ')}</div>`:''}
+  ${o.conditions?`<div class="cond">이행 조건: ${esc(o.conditions)}</div>`:''}
+  ${o.source?`<div class="cond">근거: ${esc(o.source)}</div>`:''}
+  <div class="res" data-res></div>
+  <details><summary>계산 내역</summary><div class="tbl calc" data-rows></div></details>
+</div>`;
+}
+const findDoc=el=>{const d=el.closest('[data-doc]');return d&&state.docs.find(x=>x.id===d.dataset.doc)};
+const findOb=(doc,el)=>{const o=el.closest('[data-ob]');return o&&doc.obligations.find(x=>x.id===o.dataset.ob)};
+$('#docs').addEventListener('input',e=>{
+  const t=e.target,doc=findDoc(t);if(!doc)return;
+  if(t.dataset.f){doc[t.dataset.f]=t.value;if(t.dataset.f==='case_no')t.closest('.doc').querySelector('.dochead b').textContent=t.value||'사건번호 미기재';refreshSummary();return}
+  const ob=findOb(doc,t);if(!ob)return;
+  if(t.dataset.o){
+    if(t.dataset.o==='principal'){ob.principal=Math.round(toNum(t.value))}
+    else ob[t.dataset.o]=t.value;
+    if(t.dataset.o==='joint_group')t.closest('.ob').classList.toggle('joint',!!t.value);
+  }else if(t.dataset.s){
+    const s=ob.segments.find(x=>x.id===t.closest('[data-seg]').dataset.seg);s[t.dataset.s]=t.value;
+    if(t.dataset.s==='from')t.closest('td').classList.toggle('need',!t.value);
+  }else if(t.dataset.p){ob.payments[+t.closest('[data-pay]').dataset.pay][t.dataset.p]=t.value}
+  refreshOb(t.closest('.ob'),ob);refreshSummary();
+});
+$('#docs').addEventListener('change',e=>{
+  const t=e.target;if(t.dataset.o==='principal'||t.dataset.p==='amount'){const n=toNum(t.value);t.value=n?n.toLocaleString('ko-KR'):''}
+});
+$('#docs').addEventListener('click',e=>{
+  const act=e.target.dataset.act;if(!act)return;
+  const doc=findDoc(e.target);if(!doc)return;const ob=findOb(doc,e.target);
+  if(act==='rmdoc'){if(confirm('이 사건을 삭제할까요?'))state.docs=state.docs.filter(x=>x!==doc)}
+  else if(act==='addob')doc.obligations.push(normOb({}));
+  else if(act==='rmob'){if(confirm('이 채무자를 삭제할까요?'))doc.obligations=doc.obligations.filter(x=>x!==ob)}
+  else if(act==='addseg')ob.segments.push({id:nid(),from:'',from_text:'',to:'',to_text:'',rate:ob.segments.length?ob.segments[ob.segments.length-1].rate:''});
+  else if(act==='rmseg'){const id=e.target.closest('[data-seg]').dataset.seg;ob.segments=ob.segments.filter(s=>s.id!==id);if(!ob.segments.length)ob.segments.push({id:nid(),from:'',to:'',rate:''})}
+  else if(act==='addpay')ob.payments.push({date:'',amount:''});
+  else if(act==='rmpay')ob.payments.splice(+e.target.closest('[data-pay]').dataset.pay,1);
+  else return;
+  renderDocs();
+});
+$('#addDoc').addEventListener('click',()=>{state.docs.push(normDoc({obligations:[{}]}));renderDocs()});
+
+function refreshOb(el,ob){
+  const r=calc(ob);ob._r=r;
+  el.querySelector('[data-res]').innerHTML=`
+    <div><span>${esc(ob.principal_label)}</span><b>${won(ob.principal)}</b></div>
+    <div><span>이자 발생액</span><b>${won(r.interest)}</b></div>
+    ${r.paid?`<div><span>변제액</span><b>${won(r.paid)}</b></div><div><span>남은 원금</span><b>${won(r.P)}</b></div><div><span>남은 이자</span><b>${won(r.I)}</b></div>`:''}
+    ${r.other?`<div><span>기타 확정금액</span><b>${won(r.other)}</b></div>`:''}
+    <div class="tot"><span>${r.paid?'남은 원리금':'원리금 합계'}</span><b>${won(r.total)}</b></div>
+    ${r.missing?`<div><span class="needtxt">기산일이 비어 있는 구간은 계산에서 빠졌습니다</span></div>`:''}`;
+  el.querySelector('[data-rows]').innerHTML=r.rows.length?`<table><thead><tr><th>구분</th><th>기간</th><th class="n">일수</th><th class="n">적용 원금</th><th class="n">이율</th><th class="n">금액</th></tr></thead><tbody>${
+    r.rows.map(x=>x.type==='이자'?`<tr><td>이자</td><td>${ds(x.a)} ~ ${ds(x.b)}</td><td class="n">${x.days}/${x.yl}</td><td class="n">${won(x.P)}</td><td class="n">${+(x.r*100).toFixed(4)}%</td><td class="n">${won(x.amt)}</td></tr>`
+      :`<tr><td>변제</td><td>${ds(x.a)}</td><td class="n"></td><td class="n">남은 원금 ${won(x.P)}</td><td class="n"></td><td class="n">${won(x.amt)} (이자 ${won(x.toI)} · 원금 ${won(x.toP)}${x.over>0?' · 초과 '+won(x.over):''})</td></tr>`).join('')}</tbody></table>`:'<p class="hint">기산일과 이율을 넣으면 계산 내역이 나옵니다.</p>';
+}
+function refreshAll(){
+  for(const d of state.docs)for(const o of d.obligations){const el=document.querySelector(`[data-ob="${o.id}"]`);if(el)refreshOb(el,o);else o._r=calc(o)}
+  refreshSummary();
+}
+function dedupTotal(){
+  let t=0;const groups={};
+  for(const d of state.docs)for(const o of d.obligations){const r=o._r||calc(o);
+    if(o.joint_group){const k=d.id+'|'+o.joint_group;groups[k]=Math.max(groups[k]||0,r.total)}else t+=r.total}
+  return t+Object.values(groups).reduce((a,b)=>a+b,0);
+}
+function refreshSummary(){
+  const all=[];for(const d of state.docs)for(const o of d.obligations)all.push([d,o,o._r||calc(o)]);
+  $('#xlsBtn').disabled=!all.length;
+  if(!all.length){$('#summary').innerHTML='<p class="hint">계산할 채무자가 아직 없습니다. 문서를 판독하거나 사건을 직접 추가하세요.</p>';return}
+  const gross=all.reduce((a,x)=>a+x[2].total,0),net=dedupTotal();
+  $('#summary').innerHTML=`
+  <div class="seal"><small>${esc(state.base)} 기준 청구 가능 원리금 (공동책임 중복 제외)</small><strong>${won(net)}원</strong></div>
+  ${gross!==net?`<p class="hint">채무자별 금액을 단순 합하면 ${won(gross)}원입니다. 공동·연대 책임 묶음은 가장 큰 금액 하나만 셌습니다.</p>`:''}
+  <div class="tbl"><table class="sumtbl"><thead><tr><th>사건번호</th><th>채무자</th><th>책임</th><th class="n">원금</th><th class="n">이자</th><th class="n">변제</th><th class="n">합계</th></tr></thead><tbody>
+  ${all.map(([d,o,r])=>`<tr><td>${esc(d.case_no)}</td><td>${esc(o.debtor)}</td><td>${esc(o.liability)}${o.joint_group?' ('+esc(o.joint_group)+')':''}</td><td class="n">${won(o.principal)}</td><td class="n">${won(r.interest)}</td><td class="n">${r.paid?won(r.paid):'-'}</td><td class="n">${won(r.total)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+/* ---------- 4. 엑셀 ---------- */
+let downloads=null;
+(async()=>{try{downloads=window.claude?await window.claude.use('downloads'):null}catch(e){downloads=null}})();
+const xlsLog=$('#xlsLog');
+$('#xlsBtn').addEventListener('click',async()=>{
+  xlsLog.classList.remove('err');
+  if(!window.XLSX||!window.JSZip){xlsLog.classList.add('err');xlsLog.textContent='엑셀 모듈을 불러오지 못했습니다. 페이지를 새로 고친 뒤 다시 시도하세요.';return}
+  if(!downloads){xlsLog.classList.add('err');xlsLog.textContent='이 화면에서는 파일 저장을 지원하지 않습니다. Claude 앱이나 claude.ai에서 열어 주세요.';return}
+  refreshAll();
+  const sum=[['사건번호','문서종류','법원·작성기관','채권자','채무자','책임형태','공동책임 묶음','책임 범위','원금(원)','이자기산일','연 이율','이자산정일','이자(원)','변제액(원)','남은 원금(원)','남은 이자(원)','기타 확정금액(원)','합계(원)','이행 조건','근거']];
+  const det=[['사건번호','채무자','구분','시작일','종료일','일수','연간 일수','적용 원금(원)','연 이율','이자(원)','변제액(원)','이자 충당(원)','원금 충당(원)','변제 후 원금(원)']];
+  const info=[['사건번호','문서종류','사건명','법원·작성기관','채권자','선고·작성일','청구 기각·제외','소송비용·가집행','판독 시 확인 필요 사항']];
+  for(const d of state.docs){
+    info.push([d.case_no,d.doc_type,d.case_name,d.court,d.creditor,d.decision_date,d.dismissed,d.costs_note+(d.provisional_execution&&!/가집행/.test(d.costs_note)?' / 가집행 가능':''),d.warnings.join(' / ')]);
+    for(const o of d.obligations){const r=o._r;
+      const seg=o.segments.filter(s=>s.from||s.from_text);
+      sum.push([d.case_no,d.doc_type,d.court,d.creditor,o.debtor,o.liability,o.joint_group,o.cap_note,o.principal,
+        seg.map(s=>s.from||('확인 필요: '+s.from_text)).join(' / '),seg.map(s=>s.rate+'%').join(' / '),state.base,
+        r.interest,r.paid,Math.floor(r.P),r.I,r.other,r.total,o.conditions,o.source]);
+      for(const x of r.rows){
+        if(x.type==='이자')det.push([d.case_no,o.debtor,'이자',ds(x.a),ds(x.b),x.days,x.yl,Math.floor(x.P),x.r,Math.round(x.amt*100)/100,'','','','']);
+        else det.push([d.case_no,o.debtor,'변제',ds(x.a),'','','','','','',x.amt,Math.floor(x.toI),Math.floor(x.toP),Math.floor(x.P)]);
+      }
+      det.push([d.case_no,o.debtor,'합계','','',r.rows.filter(x=>x.type==='이자').reduce((a,x)=>a+x.days,0),'','','',r.interest,r.paid||'','','','']);
+    }
+  }
+  sum.push([]);sum.push(['','','','','','','','공동책임 중복 제외 합계','','','','','','','','','',dedupTotal()]);
+  sum.push(['※ 이자는 기산일·종료일을 모두 포함한 일수로 연도별 일할 계산(평년 365일, 윤년 366일), 원 미만 버림. 변제액은 이자에 먼저 충당한 뒤 원금에 충당. 소송비용은 포함하지 않음.']);
+  det.push([]);det.push(['※ 이자 = 적용 원금 × 연 이율 × 일수 ÷ 연간 일수']);
+  const wb=XLSX.utils.book_new();
+  const mk=(rows,widths,money,pct)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=widths.map(w=>({wch:w}));
+    const rng=XLSX.utils.decode_range(ws['!ref']);
+    for(let R=1;R<=rng.e.r;R++){for(const C of money){const c=ws[XLSX.utils.encode_cell({r:R,c:C})];if(c&&c.t==='n')c.z='#,##0'}
+      for(const C of pct||[]){const c=ws[XLSX.utils.encode_cell({r:R,c:C})];if(c&&c.t==='n')c.z='0.00%'}}
+    return ws};
+  XLSX.utils.book_append_sheet(wb,mk(sum,[16,10,18,14,22,10,12,26,16,14,10,12,15,14,15,14,14,16,30,40],[8,12,13,14,15,16,17]),'채무자별 요약');
+  XLSX.utils.book_append_sheet(wb,mk(det,[16,20,6,12,12,7,9,16,8,16,14,14,14,16],[7,9,10,11,12,13],[8]),'이자 계산내역');
+  XLSX.utils.book_append_sheet(wb,mk(info,[16,10,20,20,14,12,30,24,40],[]),'문서 정보');
+  try{
+    const raw=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+    const zip=await JSZip.loadAsync(raw);
+    zip.file('docProps/core.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"></cp:coreProperties>');
+    zip.file('docProps/app.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"></Properties>');
+    const out=await zip.generateAsync({type:'uint8array',compression:'DEFLATE'});
+    const first=state.docs[0]&&state.docs[0].case_no?state.docs[0].case_no.replace(/[\\/:*?"<>|\s]/g,''):'집행권원';
+    await downloads.save({filename:`${first}_이행금액_${state.base}.xlsx`,data:out});
+    xlsLog.textContent='엑셀 파일을 저장했습니다.';
+  }catch(e){
+    if(e&&(e.code==='declined'||e.code==='aborted'))xlsLog.textContent='저장을 취소했습니다.';
+    else{xlsLog.classList.add('err');xlsLog.textContent='엑셀을 만들지 못했습니다'+(e&&e.message?': '+e.message:'')}
+  }
+});
+})();
+</script>
+</body>
+</html>

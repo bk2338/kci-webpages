@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인사 이미지 배경 — 생성 프롬프트 36종</title>
+<style>
+:root{
+  --bg:#f6f3ee; --fg:#221c14; --dim:#6b6154; --line:#ddd5c8;
+  --card:#ffffff; --soft:#f0ebe1; --accent:#8a6a2f; --ok:#1f7a4d;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14120f; --fg:#efe7da; --dim:#a79a86; --line:#39332a;
+  --card:#1e1b16; --soft:#24201a; --accent:#c79b4e; --ok:#5fc294;
+}}
+:root[data-theme="dark"]{
+  --bg:#14120f; --fg:#efe7da; --dim:#a79a86; --line:#39332a;
+  --card:#1e1b16; --soft:#24201a; --accent:#c79b4e; --ok:#5fc294;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:820px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:20px;margin:6px 0 4px}
+.sub{color:var(--dim);font-size:13px;margin:0 0 16px}
+.box{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px}
+.box h2{font-size:14px;margin:0 0 8px;color:var(--accent);letter-spacing:.02em}
+ul{margin:6px 0;padding-left:18px}
+li{margin:3px 0}
+code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.tabs{display:flex;gap:6px;margin:14px 0 10px;position:sticky;top:0;
+  background:var(--bg);padding:8px 0;z-index:5;flex-wrap:wrap}
+.tabs button{flex:1;min-width:92px;padding:9px;border-radius:9px;border:1px solid var(--line);
+  background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:700}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.item{border:1px solid var(--line);background:var(--card);border-radius:12px;
+  padding:12px;margin-bottom:10px}
+.hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.hd b{font-size:15px}
+.fn{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+  background:var(--soft);padding:2px 7px;border-radius:6px;color:var(--accent)}
+.ratio{font-size:12px;color:var(--dim)}
+.txt{background:var(--soft);border:1px solid var(--line);border-radius:9px;
+  padding:10px;font-size:12.5px;line-height:1.55;max-height:150px;overflow:auto;
+  white-space:pre-wrap;word-break:break-word}
+.row{display:flex;gap:7px;margin-top:9px}
+.row button{flex:1;padding:10px;border-radius:9px;border:0;font:inherit;
+  font-size:13px;font-weight:700;background:var(--accent);color:#fff}
+.row button.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.row button.done{background:var(--ok)}
+.note{font-size:12.5px;color:var(--dim);line-height:1.7}
+footer{text-align:center;font-size:11px;color:var(--dim);padding:24px 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>인사 이미지 배경 — 생성 프롬프트 36종</h1>
+<p class="sub">월별 12종 · 명절 6종 × (세로 카드 / 가로 배너)</p>
+
+<div class="box">
+  <h2>사용 방법</h2>
+  <ul>
+    <li>아래 <b>프롬프트 복사</b>를 눌러 제미나이 이미지 생성에 붙여넣습니다.</li>
+    <li>비율은 카드 <b>3:4</b>, 배너 <b>16:9</b>로 지정해 주세요.</li>
+    <li>받은 이미지를 <b>파일명 그대로</b> 저장해 저에게 올려 주시면 됩니다.</li>
+    <li>한 번에 다 보내지 않으셔도 됩니다. <b>몇 장씩 나눠</b> 올려 주셔도 이어서 작업합니다.</li>
+  </ul>
+</div>
+
+<div class="box">
+  <h2>이미지에 넣지 말 것</h2>
+  <p class="note">
+    글자·숫자·로고·워터마크·사람·캐릭터는 <b>생성하지 않도록</b> 프롬프트에 이미 넣어 두었습니다.
+    CI, 코스닥 상장 배지, 인사 문구, 캐릭터는 제가 직접 정확한 위치에 올립니다.
+    이미지 안에 글자가 들어오면 지우기 어려우니, 결과에 글자가 보이면 다시 뽑아 주세요.
+  </p>
+</div>
+
+<div class="box" style="border-color:var(--accent)">
+  <h2>어떤 도구에 붙여넣으시나요?</h2>
+  <div class="row" style="margin:0">
+    <button id="mGen">제미나이 · Copilot · Firefly</button>
+    <button id="mMj" class="alt">미드저니</button>
+  </div>
+  <p class="note" style="margin:10px 0 0" id="modeNote"></p>
+</div>
+
+<div class="box" style="border-color:var(--accent)">
+  <h2>한 번에 복사하기</h2>
+  <p class="note" style="margin:0 0 10px">
+    공통 화풍 지시를 맨 앞에 한 번만 넣고, 그 아래에 장면 36개를 번호·파일명과 함께 붙여 둔
+    형태로 복사됩니다. 카드(3:4)와 배너(16:9)는 <b>비율 설정이 달라</b> 나눠서 붙여넣는 쪽이
+    결과가 안정적입니다.
+  </p>
+  <div class="row" style="margin:0">
+    <button id="bAll">전체 36개 복사</button>
+  </div>
+  <div class="row">
+    <button class="alt" id="bCard">카드 18개 (3:4)</button>
+    <button class="alt" id="bBanner">배너 18개 (16:9)</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button id="tAll" class="on">전체 36</button>
+  <button id="tCard">세로 카드 18</button>
+  <button id="tBanner">가로 배너 18</button>
+</div>
+
+<div id="list"></div>
+
+<footer>Design &amp; Made by 이백락</footer>
+</div>
+
+<script>
+var STYLE = "Premium Korean corporate greeting-card background illustration for a financial services company. Painterly digital illustration with cinematic depth: layered atmospheric perspective, soft volumetric light, rich and harmonious color grading, gentle bokeh, subtle film grain, high detail, refined and warm mood. Looks like work by a top-tier illustrator, NOT flat vector art, NOT clip art, NOT a simple gradient. Strictly no text, no letters, no numbers, no logos, no watermarks, no signatures, no people, no human figures, no cartoon characters.";
+
+var CARD = "Vertical 3:4 composition. Keep the upper 45% as calm, open, low-detail sky or open space so a headline can be overlaid cleanly. Keep the region from 50% to 85% height as a simple, uncluttered ground, field or water surface with soft even lighting, because illustrated characters will be placed there. Keep the bottom 15% simple and slightly darker or lighter than the middle so a signature line stays readable. Main visual interest sits in the upper-middle area.";
+
+var BANNER = "Ultra-wide cinematic letterbox composition, 16:9. Keep the LEFT 55% calm and uncluttered — sky, haze or open ground only — because headline text will be overlaid there. Place the main visual interest in the RIGHT 35%. Keep every important element inside the central horizontal band, leaving the very top and very bottom plain, because the image will be cropped to a narrow wide strip.";
+
+var S = [
+ ["m1","1월 · 새해","A serene East Sea sunrise on New Year's morning: a radiant sun rising out of a calm ocean horizon, a sea of clouds catching gold and rose light, distant pine silhouettes on a rocky outcrop, deep navy sky fading to warm amber, gold light scattering on the water."],
+ ["m2","2월 · 설날","A traditional Korean hanok courtyard on Seollal night: curved tiled eaves dusted with snow, warm crimson-and-gold cheongsachorong lanterns glowing, soft snowfall, a warm inner light spilling across the yard, deep red and antique gold palette."],
+ ["m3","3월 · 봄","An early spring morning meadow: fresh green shoots pushing through soft earth, low milky morning mist over the field, pale gold sunlight breaking through, a distant line of budding trees, tender mint and cream palette."],
+ ["m4","4월 · 벚꽃","A cherry blossom tunnel in full bloom: arching branches heavy with pale pink blossoms, petals drifting through warm afternoon light, soft focus background, a quiet path receding into pink haze, blush and cream palette."],
+ ["m5","5월 · 가정의 달","A sunlit May garden: carnations and peonies in soft bloom, lush green foliage, warm late-afternoon sunbeams filtering through leaves, gentle golden bokeh, coral and fresh green palette."],
+ ["m6","6월 · 초여름","An early summer countryside: vivid green rice paddies reflecting a clear sky, towering white cumulus clouds, crisp air, distant blue mountains, fresh aqua and emerald palette."],
+ ["m7","7월 · 여름","A bright summer sea: turquoise water with gentle rolling waves, sunlight sparkling on the surface, a wide clear blue sky, cool refreshing atmosphere, white foam and deep cerulean palette."],
+ ["m8","8월 · 한여름","A vast sunflower field at golden hour: rows of sunflowers glowing in low warm light, soft heat haze on the horizon, amber sky with drifting light clouds, honey and ochre palette."],
+ ["m9","9월 · 초가을","Golden rice fields in early autumn: heavy ripening ears bending in the breeze, cosmos flowers along the edge, clear high sky, warm low sunlight raking across the field, wheat-gold and soft blue palette."],
+ ["m10","10월 · 가을","An autumn mountain at sunset: layered ridges covered in crimson and amber foliage, mist pooling in the valleys, a glowing orange sky above, deep maple red and burnt gold palette."],
+ ["m11","11월 · 늦가을","A silver grass field in late autumn: backlit pampas plumes glowing against low evening sun, long soft shadows, muted ochre and dusty rose sky, quiet and calm late-season mood."],
+ ["m12","12월 · 크리스마스","A snow-covered fir forest at blue hour: deep snow, tall firs, a distant warm cabin light glowing through the trees, softly falling snowflakes, deep teal-navy sky with warm amber accents."],
+ ["h1","명절 · 설날","An elegant Korean New Year still scene: silk bokjumeoni pouches in deep red and royal blue with gold embroidery, resting on soft hanji paper, a hanok rooftop silhouette and a pale moon behind, luxurious gold-on-crimson palette."],
+ ["h2","명절 · 추석","A Chuseok harvest-moon night: a large luminous full moon in deep indigo sky, layered mountain ridges in blue haze, a calm lake with a long moonlight reflection, persimmon branches and golden ginkgo leaves framing the upper corners, gold dust in the air."],
+ ["h3","명절 · 크리스마스","A Christmas night scene: softly falling snow, warm candlelight and string lights glowing against deep evergreen and midnight blue, a decorated fir bough at the edge, gentle golden bokeh, cozy and reverent mood."],
+ ["h4","명절 · 새해","Midnight New Year celebration: elegant golden fireworks blooming high over a calm city skyline silhouette, deep midnight blue sky, reflected light shimmering on water below, refined and celebratory, gold and sapphire palette."],
+ ["h5","명절 · 감사","A refined minimal gratitude scene: textured ivory hanji paper background, a single graceful orchid branch, soft gold leaf accents, warm diffused studio light, generous empty space, understated luxury, ivory and champagne gold palette."],
+ ["h6","명절 · 축하","An elegant celebration scene: flowing silk ribbons in rose and gold, soft champagne-colored bokeh lights, delicate floating confetti in warm light, luminous blush and gold palette, festive but sophisticated."]
+];
+
+var NEG = "text, letters, numbers, logos, watermarks, signatures, people, human figures, cartoon characters";
+var MODE = "gen";
+
+function flags(kind){
+  if(MODE !== "mj") return "";
+  return "\n--no " + NEG + " --ar " + (kind === "c" ? "3:4" : "16:9");
+}
+
+function build(key, name, scene, kind){
+  var comp = (kind==="c") ? CARD : BANNER;
+  return STYLE + "\n\n" + comp + "\n\nScene: " + scene + flags(kind);
+}
+
+var items=[];
+function buildItems(){
+  items=[];
+  S.forEach(function(s){
+    items.push({f:s[0]+"_c.jpg", n:s[1], k:"c", r:"세로 카드 · 3:4", p:build(s[0],s[1],s[2],"c")});
+    items.push({f:s[0]+"_b.jpg", n:s[1], k:"b", r:"가로 배너 · 16:9", p:build(s[0],s[1],s[2],"b")});
+  });
+}
+buildItems();
+
+var filter="all";
+function render(){
+  var box=document.getElementById("list");
+  box.innerHTML="";
+  items.forEach(function(it){
+    if(filter!=="all" && it.k!==filter) return;
+    var d=document.createElement("div"); d.className="item";
+    var hd=document.createElement("div"); hd.className="hd";
+    hd.innerHTML='<b>'+it.n+'</b><span class="fn">'+it.f+'</span><span class="ratio">'+it.r+'</span>';
+    var tx=document.createElement("div"); tx.className="txt"; tx.textContent=it.p;
+    var row=document.createElement("div"); row.className="row";
+    var b1=document.createElement("button"); b1.textContent="프롬프트 복사";
+    b1.onclick=function(){ copy(it.p, b1, "복사됨 ✓"); };
+    var b2=document.createElement("button"); b2.className="alt"; b2.textContent="파일명 복사";
+    b2.onclick=function(){ copy(it.f, b2, "복사됨 ✓"); };
+    row.appendChild(b1); row.appendChild(b2);
+    d.appendChild(hd); d.appendChild(tx); d.appendChild(row);
+    box.appendChild(d);
+  });
+}
+
+function copy(text, btn, okMsg){
+  var old=btn.textContent;
+  function done(){ btn.textContent=okMsg; btn.classList.add("done");
+    setTimeout(function(){btn.textContent=old; btn.classList.remove("done")},1400); }
+  function fail(){ btn.textContent="복사 실패"; setTimeout(function(){btn.textContent=old},1400); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){legacy(text,done,fail)});
+  } else legacy(text,done,fail);
+}
+function legacy(text, done, fail){
+  try{
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.cssText="position:fixed;left:-9999px;top:0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,text.length);
+    var ok=document.execCommand("copy");
+    document.body.removeChild(ta);
+    ok?done():fail();
+  }catch(e){ fail(); }
+}
+
+/* ---------- 한 번에 복사 ---------- */
+function group(kind){
+  var head = (kind==="c")
+    ? "[A. 세로 카드 18장 — 비율 3:4]\n" + CARD
+    : "[B. 가로 배너 18장 — 비율 16:9]\n" + BANNER;
+  var lines = S.map(function(s,i){
+    return (i+1) + ") " + s[0] + "_" + kind + ".jpg  [" + s[1] + "]\n" + s[2] + flags(kind);
+  }).join("\n\n");
+  return head + "\n\n" + lines;
+}
+function bulk(which){
+  var intro = "아래 지시에 따라 배경 이미지를 순서대로 한 장씩 생성해 주세요.\n"
+    + "각 이미지를 만들 때 어떤 번호와 파일명인지 함께 표기해 주세요.\n"
+    + "글자, 숫자, 로고, 워터마크, 사람, 캐릭터는 어떤 경우에도 그리지 마세요.\n\n"
+    + "[공통 화풍 — 모든 이미지에 동일하게 적용]\n" + STYLE + "\n\n";
+  if(which==="c") return intro + group("c");
+  if(which==="b") return intro + group("b");
+  return intro + group("c") + "\n\n\n" + group("b");
+}
+document.getElementById("bAll").onclick=function(){copy(bulk("all"),this,"전체 복사됨 ✓")};
+document.getElementById("bCard").onclick=function(){copy(bulk("c"),this,"카드 복사됨 ✓")};
+document.getElementById("bBanner").onclick=function(){copy(bulk("b"),this,"배너 복사됨 ✓")};
+
+function setMode(m){
+  MODE=m;
+  var g=document.getElementById("mGen"), j=document.getElementById("mMj");
+  g.className = (m==="gen") ? "" : "alt";
+  j.className = (m==="mj") ? "" : "alt";
+  document.getElementById("modeNote").innerHTML = (m==="gen")
+    ? "비율(<b>3:4</b> / <b>16:9</b>)은 그 도구의 화면에서 직접 선택해 주세요. <code>--ar</code> 같은 기호는 다른 도구에서 그냥 글자로 읽혀 결과를 망칩니다."
+    : "미드저니 전용 기호 <code>--no</code> · <code>--ar</code> 를 자동으로 붙였습니다. 미드저니 외의 도구에는 쓰지 마세요.";
+  buildItems(); render();
+}
+document.getElementById("mGen").onclick=function(){setMode("gen")};
+document.getElementById("mMj").onclick=function(){setMode("mj")};
+
+document.getElementById("tAll").onclick=function(){setTab(this,"all")};
+document.getElementById("tCard").onclick=function(){setTab(this,"c")};
+document.getElementById("tBanner").onclick=function(){setTab(this,"b")};
+function setTab(btn,v){
+  filter=v;
+  ["tAll","tCard","tBanner"].forEach(function(id){document.getElementById(id).classList.remove("on")});
+  btn.classList.add("on");
+  render();
+}
+setMode("gen");
+</script>
+</body>
+</html>
